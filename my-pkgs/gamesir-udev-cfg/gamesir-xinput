@@ -1,0 +1,124 @@
+#!/usr/bin/python3 -I
+"""Expose a GameSir G7 Pro paired over Bluetooth (Android HID mode, 3537:1022)
+as a virtual Xbox 360 pad, so games, SDL and browsers use the standard mapping.
+
+Started by udev (71-gamesir-g7pro-bt.rules) through gamesir-xinput.service and
+exits when the controller disconnects. Run with --debug to print raw events."""
+import select
+import sys
+import time
+
+import evdev
+from evdev import AbsInfo, UInput
+from evdev import ecodes as e
+
+VENDOR, PRODUCT = 0x3537, 0x1022
+
+# Android HID layout -> xpad layout. BTN_C, BTN_Z and the digital trigger
+# buttons (TL2/TR2) are dropped: the triggers come through as analog axes.
+KEYS = {
+    e.BTN_A: e.BTN_A,
+    e.BTN_B: e.BTN_B,
+    e.BTN_X: e.BTN_X,
+    e.BTN_Y: e.BTN_Y,
+    e.BTN_TL: e.BTN_TL,
+    e.BTN_TR: e.BTN_TR,
+    e.BTN_SELECT: e.BTN_SELECT,
+    e.BTN_START: e.BTN_START,
+    e.BTN_MODE: e.BTN_MODE,
+    e.BTN_THUMBL: e.BTN_THUMBL,
+    e.BTN_THUMBR: e.BTN_THUMBR,
+}
+# In Android mode the Home button is a consumer "AC Home" key on the separate
+# Consumer Control device, not a gamepad button.
+CONSUMER_KEYS = {e.KEY_HOMEPAGE: e.BTN_MODE}
+# Sticks report 0..255; xpad reports -32768..32767.
+STICKS = {e.ABS_X: e.ABS_X, e.ABS_Y: e.ABS_Y, e.ABS_Z: e.ABS_RX, e.ABS_RZ: e.ABS_RY}
+# Triggers (Brake = left, Gas = right) and the D-pad keep their range.
+PASSTHROUGH = {
+    e.ABS_BRAKE: e.ABS_Z,
+    e.ABS_GAS: e.ABS_RZ,
+    e.ABS_HAT0X: e.ABS_HAT0X,
+    e.ABS_HAT0Y: e.ABS_HAT0Y,
+}
+
+STICK = AbsInfo(value=0, min=-32768, max=32767, fuzz=16, flat=128, resolution=0)
+TRIGGER = AbsInfo(value=0, min=0, max=255, fuzz=0, flat=0, resolution=0)
+HAT = AbsInfo(value=0, min=-1, max=1, fuzz=0, flat=0, resolution=0)
+CAPS = {
+    e.EV_KEY: sorted(set(KEYS.values())),
+    e.EV_ABS: [(a, STICK) for a in (e.ABS_X, e.ABS_Y, e.ABS_RX, e.ABS_RY)]
+    + [(a, TRIGGER) for a in (e.ABS_Z, e.ABS_RZ)]
+    + [(a, HAT) for a in (e.ABS_HAT0X, e.ABS_HAT0Y)],
+}
+
+
+def find_devices():
+    """Return (pad, consumer) for the controller; either may be None."""
+    pad = consumer = None
+    for path in evdev.list_devices():
+        dev = evdev.InputDevice(path)
+        if (dev.info.vendor, dev.info.product) != (VENDOR, PRODUCT):
+            dev.close()
+        elif pad is None and e.EV_ABS in dev.capabilities():
+            pad = dev
+        elif consumer is None and dev.name.endswith("Consumer Control"):
+            consumer = dev
+        else:
+            dev.close()
+    return pad, consumer
+
+
+def wait_for_devices(timeout=3.0):
+    """The pad starts this service; give udev a moment to grant access to the
+    Consumer Control node too. Returns (pad, consumer); consumer may be None."""
+    deadline = time.monotonic() + timeout
+    pad, consumer = find_devices()
+    while pad is not None and consumer is None and time.monotonic() < deadline:
+        time.sleep(0.25)
+        pad.close()
+        pad, consumer = find_devices()
+    return pad, consumer
+
+
+def main():
+    debug = "--debug" in sys.argv
+    pad, consumer = wait_for_devices()
+    if pad is None:
+        print("GameSir G7 Pro is not connected", file=sys.stderr)
+        return 0
+    if consumer is None:
+        print("Consumer Control device not readable: the Home button will not work", file=sys.stderr)
+
+    sources = [d for d in (pad, consumer) if d is not None]
+    with UInput(CAPS, name="Microsoft X-Box 360 pad", vendor=0x045E, product=0x028E,
+                version=0x110, bustype=e.BUS_USB) as ui:
+        for dev in sources:
+            dev.grab()  # stop the raw devices (and the js node) from reaching anyone else
+            print(f"{dev.path} ({dev.name}) -> {ui.device.path}", flush=True)
+        try:
+            while True:
+                ready, _, _ = select.select(sources, [], [])
+                for dev in ready:
+                    for ev in dev.read():
+                        if debug and ev.type in (e.EV_KEY, e.EV_ABS):
+                            print(dev.name, evdev.categorize(ev), flush=True)
+                        if dev is consumer:
+                            if ev.type == e.EV_KEY and ev.code in CONSUMER_KEYS and ev.value != 2:
+                                ui.write(e.EV_KEY, CONSUMER_KEYS[ev.code], ev.value)
+                                ui.syn()
+                        elif ev.type == e.EV_KEY and ev.code in KEYS:
+                            ui.write(e.EV_KEY, KEYS[ev.code], ev.value)
+                        elif ev.type == e.EV_ABS and ev.code in STICKS:
+                            ui.write(e.EV_ABS, STICKS[ev.code], ev.value * 257 - 32768)
+                        elif ev.type == e.EV_ABS and ev.code in PASSTHROUGH:
+                            ui.write(e.EV_ABS, PASSTHROUGH[ev.code], ev.value)
+                        elif ev.type == e.EV_SYN and ev.code == e.SYN_REPORT:
+                            ui.syn()
+        except OSError:
+            print("controller disconnected", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

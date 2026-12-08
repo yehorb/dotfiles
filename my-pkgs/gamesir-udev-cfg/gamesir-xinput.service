@@ -1,0 +1,7 @@
+[Unit]
+Description=GameSir G7 Pro (Bluetooth) as a virtual Xbox 360 pad
+
+[Service]
+ExecStart=/usr/bin/gamesir-xinput
+Restart=on-failure
+RestartSec=2

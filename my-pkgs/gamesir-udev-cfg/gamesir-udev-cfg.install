@@ -3,7 +3,7 @@
 reload_udev() {
     systemctl is-active --quiet systemd-udevd || return 0
     udevadm control --reload
-    udevadm trigger --subsystem-match=usb --subsystem-match=hidraw
+    udevadm trigger --subsystem-match=usb --subsystem-match=hidraw --subsystem-match=input
 }
 
 post_install() {
