@@ -45,6 +45,13 @@ local function set_xft_dpi()
   end
   if scale then
     hl.exec_cmd(string.format("echo 'Xft.dpi: %d' | xrdb -merge", math.floor(scale * 96 + 0.5)))
+
+    -- Steam's own "match monitor" scaling guesses wrong on first launch, and
+    -- with it off Steam ignores Xft.dpi. Force its scale to the same value,
+    -- also exported to systemd/dbus so launcher-started Steam sees it.
+    local steam_scale = string.format("%.2f", scale)
+    hl.env("STEAM_FORCE_DESKTOPUI_SCALING", steam_scale)
+    hl.exec_cmd("dbus-update-activation-environment --systemd STEAM_FORCE_DESKTOPUI_SCALING=" .. steam_scale)
   end
 end
 hl.on("hyprland.start", set_xft_dpi)

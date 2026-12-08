@@ -35,6 +35,7 @@ require("default.hypr.toggles")
 -- rounded panel scale both at load and on hyprland.start.
 local function pin_gdk_scale()
   hl.env("GDK_SCALE", "1")
+  hl.exec_cmd("dbus-update-activation-environment --systemd GDK_SCALE=1")
 end
 pin_gdk_scale()
 hl.on("hyprland.start", pin_gdk_scale)
