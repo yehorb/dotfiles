@@ -1,12 +1,14 @@
 # Maintainer: Yehor Borkov <yehor.borkov@gmail.com>
 
-pkgname=gamesir-udev-cfg
+pkgname=gamesir-g7pro-compat
 pkgver=0.0.3
 pkgrel=1
 pkgdesc="udev rules for GameSir controllers, and an Xbox 360 remapper for the G7 Pro over Bluetooth"
 arch=('any')
 license=('MIT')
 depends=('systemd' 'python-evdev')
+conflicts=('gamesir-udev-cfg')
+replaces=('gamesir-udev-cfg')
 install="$pkgname.install"
 
 source=(
