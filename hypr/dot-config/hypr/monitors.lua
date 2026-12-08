@@ -36,12 +36,6 @@
 -- Variable refresh rate (0 = off, 1 = always, 2 = fullscreen only).
 -- hl.config({ misc = { vrr = 0 } })
 
--- XWayland apps (Steam) get no fractional scaling with force_zero_scaling, and
--- GDK_SCALE only takes integers. Keep it at 1 and let them scale via Xft.dpi.
-local omarchy_gdk_scale = 1
-
-hl.env("GDK_SCALE", tostring(omarchy_gdk_scale))
-
 -- Xft.dpi = 96 * scale. XWayland has a single DPI, so with several monitors
 -- the smallest scale wins. Rerun on reload to follow hyprdynamicmonitors profiles.
 local function set_xft_dpi()
@@ -55,5 +49,3 @@ local function set_xft_dpi()
 end
 hl.on("hyprland.start", set_xft_dpi)
 hl.on("config.reloaded", set_xft_dpi)
-
-require("hypr._monitors")

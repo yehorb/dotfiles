@@ -27,3 +27,14 @@ require("default.hypr.toggles")
 
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
+
+-- Pin GDK_SCALE to 1.
+-- XWayland apps (Steam) get no fractional scaling with force_zero_scaling, and
+-- GDK_SCALE only takes integers. Keep it at 1 and let them scale via Xft.dpi.
+-- Must come after toggles: Omarchy's monitor-settings sets GDK_SCALE to the
+-- rounded panel scale both at load and on hyprland.start.
+local function pin_gdk_scale()
+  hl.env("GDK_SCALE", "1")
+end
+pin_gdk_scale()
+hl.on("hyprland.start", pin_gdk_scale)
