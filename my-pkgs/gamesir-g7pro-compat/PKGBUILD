@@ -1,33 +1,31 @@
 # Maintainer: Yehor Borkov <yehor.borkov@gmail.com>
 
 pkgname=gamesir-g7pro-compat
-pkgver=0.0.3
+pkgver=0.0.1
 pkgrel=1
 pkgdesc="udev rules for GameSir controllers, and an Xbox 360 remapper for the G7 Pro over Bluetooth"
 arch=('any')
 license=('MIT')
 depends=('systemd' 'python-evdev')
-conflicts=('gamesir-udev-cfg')
-replaces=('gamesir-udev-cfg')
 install="$pkgname.install"
 
 source=(
     "70-gamesir.rules"
     "71-gamesir-g7pro-bt.rules"
-    "gamesir-xinput"
-    "gamesir-xinput.service"
+    "gamesir-g7pro-bt-xinput"
+    "gamesir-g7pro-bt-xinput.service"
 )
 
 sha256sums=(
     '8de4656c8dd3d71dfcf994686e5b3a5f1c564e549e844a48f2cf438e49cee15a' # 70-gamesir.rules
-    'c593a3d929a70d28887b4d32f574f2a0eb4c3ae104f1436f640e660c2d8f8c80' # 71-gamesir-g7pro-bt.rules
-    '3c208de56a37a4fd52cc0b77e5b654549847923bb1f7fe164b6926a8f3354305' # gamesir-xinput
-    '5c6290fcfea4ddbc9f056d6eb06c96c2cb4219ebc632ff1d2cf247d0ec54aa07' # gamesir-xinput.service
+    '0cdb8cc8fe623ee738eec30a4de2b9cefd676545f1f0bcda0aa912c670c66864' # 71-gamesir-g7pro-bt.rules
+    'f3e36f1a6d2f23171652a7028a397791ec3b2331e0537e8ecd94a0c597216811' # gamesir-g7pro-bt-xinput
+    'd20828ff81ffb803737792c61f94c501683184e3a7b249934f096d5cb7228d20' # gamesir-g7pro-bt-xinput.service
 )
 
 package() {
     install -Dm 644 "$srcdir/70-gamesir.rules" "$pkgdir/usr/lib/udev/rules.d/70-gamesir.rules"
     install -Dm 644 "$srcdir/71-gamesir-g7pro-bt.rules" "$pkgdir/usr/lib/udev/rules.d/71-gamesir-g7pro-bt.rules"
-    install -Dm 755 "$srcdir/gamesir-xinput" "$pkgdir/usr/bin/gamesir-xinput"
-    install -Dm 644 "$srcdir/gamesir-xinput.service" "$pkgdir/usr/lib/systemd/user/gamesir-xinput.service"
+    install -Dm 755 "$srcdir/gamesir-g7pro-bt-xinput" "$pkgdir/usr/bin/gamesir-g7pro-bt-xinput"
+    install -Dm 644 "$srcdir/gamesir-g7pro-bt-xinput.service" "$pkgdir/usr/lib/systemd/user/gamesir-g7pro-bt-xinput.service"
 }

@@ -1,10 +1,10 @@
-# GameSir G7 Pro over Bluetooth (Android HID mode, 3537:1022). gamesir-xinput
-# re-exposes it as a virtual Xbox 360 pad, so hide the raw pad from games and
-# browsers and start the remapper for the seat user.
+# GameSir G7 Pro over Bluetooth (Android HID mode, 3537:1022).
+# gamesir-g7pro-bt-xinput re-exposes it as a virtual Xbox 360 pad, so hide the
+# raw pad from games and browsers and start the remapper for the seat user.
 # Sorts after 70-uaccess.rules, so the user keeps access to the event node,
 # and before 73-seat-late.rules, so dropping uaccess on the js node takes effect.
-ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="1", ATTRS{id/vendor}=="3537", ATTRS{id/product}=="1022", ENV{ID_INPUT_JOYSTICK}="", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="gamesir-xinput.service"
+ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="1", ATTRS{id/vendor}=="3537", ATTRS{id/product}=="1022", ENV{ID_INPUT_JOYSTICK}="", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="gamesir-g7pro-bt-xinput.service"
 ACTION!="remove", SUBSYSTEM=="input", KERNEL=="js*", ATTRS{id/vendor}=="3537", ATTRS{id/product}=="1022", TAG-="uaccess", MODE="0600"
 # The Home button arrives as an AC Home key on the Consumer Control node; let
-# gamesir-xinput read it and turn it into the Xbox Guide button.
+# gamesir-g7pro-bt-xinput read it and turn it into the Xbox Guide button.
 ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{id/vendor}=="3537", ATTRS{id/product}=="1022", ATTRS{name}=="*Consumer Control", TAG+="uaccess"
