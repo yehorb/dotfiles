@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -euo pipefail
+
 # Commit the pristine omarchy-nvim config to the omarchy-nvim branch of
 # ~/.dotfiles after an Omarchy system update. Merge that branch into master to
 # pick up upstream changes.
