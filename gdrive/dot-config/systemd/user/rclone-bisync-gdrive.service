@@ -12,6 +12,10 @@
 # The first run (and any run after bisync-filters.txt changes) must be done by
 # hand: run the ExecStart command below with --resync added. Use --dry-run first.
 # See https://rclone.org/bisync/
+#
+# Do not add --fast-list: with this Drive it returned a different, incomplete
+# file list on each run (98-139 of ~2200 files missing), which bisync reads as
+# files deleted on Drive and then deletes them locally.
 [Unit]
 Description=rclone bisync: Google Drive <-> ~/Documents/Drive
 Documentation=https://rclone.org/bisync/
@@ -25,7 +29,6 @@ ExecStart=/usr/bin/rclone bisync drive: %h/Documents/Drive \
     --conflict-resolve newer \
     --create-empty-src-dirs \
     --drive-skip-gdocs \
-    --fast-list \
     --filters-file %h/.config/rclone/bisync-filters.txt \
     --log-level INFO \
     --max-lock 2m \
