@@ -8,8 +8,18 @@ set -euo pipefail
 
 vendor=$HOME/.cache/omarchy-nvim-vendor
 
-[[ -d $vendor ]] || exit 0
+if [[ ! -e $vendor ]]; then
+  git -C "$HOME/.dotfiles" show-ref --verify --quiet refs/heads/omarchy-nvim || exit 0
+  echo "Restore the snapshot worktree: git -C ~/.dotfiles worktree add ~/.cache/omarchy-nvim-vendor omarchy-nvim" >&2
+  exit 1
+fi
 cd "$vendor" || exit 1
+
+if [[ ! -f .git || $(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) != "$HOME/.dotfiles/.git" ||
+      $(git symbolic-ref -q HEAD) != refs/heads/omarchy-nvim ]]; then
+  echo "Snapshot skipped: restore $vendor as the omarchy-nvim worktree of ~/.dotfiles." >&2
+  exit 1
+fi
 
 mkdir -p nvim/dot-config
 rsync -a --delete /usr/share/omarchy-nvim/config/ nvim/dot-config/nvim/
