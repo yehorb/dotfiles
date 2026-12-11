@@ -1,0 +1,36 @@
+# rclone bisync filter rules: https://rclone.org/filtering/
+# Excluded files are ignored on both sides, never deleted.
+# After editing this file, each pair using it needs one manual run with --resync.
+
+# Windows
+- {d,D}esktop.ini
+- {t,T}humbs.db
+- ehthumbs.db
+- $RECYCLE.BIN/**
+# Office lock files
+- ~$*
+
+# macOS
+- .DS_Store
+# Resource forks on non-Mac disks
+- ._*
+- .Spotlight-V100/**
+- .fseventsd/**
+- .Trashes/**
+
+# Linux
+# File-manager trash inside synced folders
+- .Trash-*/**
+# KDE folder settings
+- .directory
+- .fuse_hidden*
+# GNOME temporary save files
+- .goutputstream-*
+
+# Partial downloads, lock and swap files
+# LibreOffice
+- .~lock.*#
+- *.part
+- *.crdownload
+# Vim
+- .*.sw[px]
