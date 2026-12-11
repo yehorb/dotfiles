@@ -4,9 +4,10 @@ fi
 
 if command -v pnpm &>/dev/null; then
   export PNPM_HOME="$HOME/.local/share/pnpm"
-  if ! [[ ":$PATH:" =~ ":$PNPM_HOME/bin:" ]]; then
-    PATH="$PNPM_HOME/bin:$PATH"
-  fi
+  case ":$PATH:" in
+    *":$PNPM_HOME/bin:"*) ;;
+    *) PATH="$PNPM_HOME/bin${PATH:+:$PATH}" ;;
+  esac
   export PATH
 fi
 
