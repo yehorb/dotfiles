@@ -34,5 +34,7 @@
 - .~lock.*#
 - *.part
 - *.crdownload
+# rclone's own temporary download files, left behind if a run is killed
+- *.partial
 # Vim
 - .*.sw[px]

@@ -1,21 +1,16 @@
 # Two-way sync between My Drive and ~/Documents/Drive, started by
-# rclone-bisync-gdrive.timer. Google Docs, Sheets and Slides are skipped.
+# rclone-bisync-gdrive.timer.
 #
 # Local files that a sync deletes or overwrites are kept in
-# ~/.local/share/rclone-bisync/gdrive-deleted (remote deletions already go to
-# the Drive trash). That folder is never cleaned automatically.
+# ~/.local/share/rclone-bisync/gdrive-deleted for 30 days (user-tmpfiles.d),
+# and remote deletions go to the Drive trash.
 #
-# --check-access refuses to sync unless an RCLONE_TEST file exists on both
-# sides. Create both once, before the first run:
-#   rclone touch drive:RCLONE_TEST && touch ~/Documents/Drive/RCLONE_TEST
+# Google Docs, Sheets and Slides appear locally as .url links that open in the
+# browser. Move and rename Docs in the browser only.
 #
 # The first run (and any run after bisync-filters.txt changes) must be done by
 # hand: run the ExecStart command below with --resync added. Use --dry-run first.
 # See https://rclone.org/bisync/
-#
-# Do not add --fast-list: with this Drive it returned a different, incomplete
-# file list on each run (98-139 of ~2200 files missing), which bisync reads as
-# files deleted on Drive and then deletes them locally.
 [Unit]
 Description=rclone bisync: Google Drive <-> ~/Documents/Drive
 Documentation=https://rclone.org/bisync/
@@ -25,14 +20,19 @@ Type=oneshot
 ExecStart=/usr/bin/rclone bisync drive: %h/Documents/Drive \
     --backup-dir2 %h/.local/share/rclone-bisync/gdrive-deleted \
     --check-access \
+    --color NEVER \
     --conflict-loser num \
     --conflict-resolve newer \
+    --conflict-suffix drive,local \
     --create-empty-src-dirs \
-    --drive-skip-gdocs \
+    --drive-export-formats url \
+    --drive-skip-shortcuts \
     --filters-file %h/.config/rclone/bisync-filters.txt \
     --log-level INFO \
     --max-lock 2m \
     --recover \
-    --resilient
+    --resilient \
+    --stats-one-line \
+    --track-renames
 Nice=10
 IOSchedulingClass=idle
