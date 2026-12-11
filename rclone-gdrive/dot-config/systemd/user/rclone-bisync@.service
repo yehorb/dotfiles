@@ -32,6 +32,7 @@ ExecStart=/usr/bin/rclone bisync ${BISYNC_REMOTE} ${BISYNC_LOCAL} \
     --conflict-resolve newer \
     --create-empty-src-dirs \
     --drive-skip-gdocs \
+    --fast-list \
     --filters-file ${BISYNC_FILTERS} \
     --log-level INFO \
     --max-lock 2m \

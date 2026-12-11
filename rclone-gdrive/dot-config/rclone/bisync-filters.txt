@@ -7,8 +7,9 @@
 - {t,T}humbs.db
 - ehthumbs.db
 - $RECYCLE.BIN/**
-# Office lock files
+# Office lock and temporary save files
 - ~$*
+- ~WRL*.tmp*
 
 # macOS
 - .DS_Store
@@ -34,3 +35,8 @@
 - *.crdownload
 # Vim
 - .*.sw[px]
+
+# Folders with their own sync pair
+# A leading / anchors a rule to the top of the synced folder, so this only
+# matches in the main Drive pair (rclone-bisync@gdrive).
+- /Zotero Attachments/**
