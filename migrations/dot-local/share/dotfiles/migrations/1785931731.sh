@@ -6,7 +6,7 @@ xrdp_pam=/etc/pam.d/xrdp-sesman
 sddm_autologin_pam=/etc/pam.d/sddm-autologin
 
 if [[ -f $xrdp_pam ]]; then
-  sudo cp --archive --no-clobber "$xrdp_pam" "$xrdp_pam.pre-keyring-fix"
+  sudo cp --archive --update=none "$xrdp_pam" "$xrdp_pam.pre-keyring-fix"
 
   # XRDP still authenticates through system-remote-login. Avoid creating or
   # unlocking a separate wallet from its password-authenticated XFCE session.
@@ -16,7 +16,7 @@ if [[ -f $xrdp_pam ]]; then
 fi
 
 if [[ -f $sddm_autologin_pam ]]; then
-  sudo cp --archive --no-clobber "$sddm_autologin_pam" "$sddm_autologin_pam.pre-keyring-fix"
+  sudo cp --archive --update=none "$sddm_autologin_pam" "$sddm_autologin_pam.pre-keyring-fix"
 
   # Autologin has no password to unlock a keyring. Keep the GNOME Keyring
   # session hook so it can expose Omarchy's passwordless Default keyring.

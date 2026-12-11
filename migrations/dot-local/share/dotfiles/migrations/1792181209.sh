@@ -14,7 +14,7 @@ if [[ ! -d $source ]]; then
 fi
 
 if ! grep -qE "^[^#]*[[:space:]]${target}[[:space:]]" "$fstab"; then
-  sudo cp --archive --no-clobber "$fstab" "$fstab.pre-opt-steam"
+  sudo cp --archive --update=none "$fstab" "$fstab.pre-opt-steam"
   printf '\n# %s\n%s\t%s\tnone\tbind,ro\t0 0\n' "$source" "$source" "$target" | sudo tee -a "$fstab" >/dev/null
 fi
 
