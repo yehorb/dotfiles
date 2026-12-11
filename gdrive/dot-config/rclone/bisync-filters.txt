@@ -1,6 +1,7 @@
 # rclone bisync filter rules: https://rclone.org/filtering/
 # Excluded files are ignored on both sides, never deleted.
-# After editing this file, each pair using it needs one manual run with --resync.
+# After editing this file, rclone-bisync-gdrive.service stops until one manual
+# run with --resync (see the service file).
 
 # Windows
 - {d,D}esktop.ini
@@ -35,8 +36,3 @@
 - *.crdownload
 # Vim
 - .*.sw[px]
-
-# Folders with their own sync pair
-# A leading / anchors a rule to the top of the synced folder, so this only
-# matches in the main Drive pair (rclone-bisync@gdrive).
-- /Zotero Attachments/**

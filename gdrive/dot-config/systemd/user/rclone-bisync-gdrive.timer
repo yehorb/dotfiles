@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodic rclone bisync: Google Drive <-> ~/Documents/Drive
+
+[Timer]
+OnStartupSec=2min
+OnUnitInactiveSec=5min
+RandomizedDelaySec=30s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,35 @@
+# Two-way sync between My Drive and ~/Documents/Drive, started by
+# rclone-bisync-gdrive.timer. Google Docs, Sheets and Slides are skipped.
+#
+# Local files that a sync deletes or overwrites are kept in
+# ~/.local/share/rclone-bisync/gdrive-deleted (remote deletions already go to
+# the Drive trash). That folder is never cleaned automatically.
+#
+# --check-access refuses to sync unless an RCLONE_TEST file exists on both
+# sides. Create both once, before the first run:
+#   rclone touch drive:RCLONE_TEST && touch ~/Documents/Drive/RCLONE_TEST
+#
+# The first run (and any run after bisync-filters.txt changes) must be done by
+# hand: run the ExecStart command below with --resync added. Use --dry-run first.
+# See https://rclone.org/bisync/
+[Unit]
+Description=rclone bisync: Google Drive <-> ~/Documents/Drive
+Documentation=https://rclone.org/bisync/
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/rclone bisync drive: %h/Documents/Drive \
+    --backup-dir2 %h/.local/share/rclone-bisync/gdrive-deleted \
+    --check-access \
+    --conflict-loser num \
+    --conflict-resolve newer \
+    --create-empty-src-dirs \
+    --drive-skip-gdocs \
+    --fast-list \
+    --filters-file %h/.config/rclone/bisync-filters.txt \
+    --log-level INFO \
+    --max-lock 2m \
+    --recover \
+    --resilient
+Nice=10
+IOSchedulingClass=idle
