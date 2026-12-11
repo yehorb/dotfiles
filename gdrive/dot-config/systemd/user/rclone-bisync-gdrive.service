@@ -1,9 +1,9 @@
 # Two-way sync between My Drive and ~/Documents/Drive, started by
 # rclone-bisync-gdrive.timer.
 #
-# Local files that a sync deletes or overwrites are kept in
-# ~/.local/share/rclone-bisync/gdrive-deleted for 30 days (user-tmpfiles.d),
-# and remote deletions go to the Drive trash.
+# Local backups in ~/.local/share/rclone-bisync/gdrive-deleted keep only
+# the last deleted or overwritten copy per path. Another change can replace
+# it before the 30-day tmpfiles cleanup. Remote deletions go to Drive trash.
 #
 # Google Docs, Sheets and Slides appear locally as .url links that open in the
 # browser. Move and rename Docs in the browser only.
