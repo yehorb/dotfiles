@@ -1,0 +1,21 @@
+# Maintainer: Yehor Borkov <yehor.borkov@gmail.com>
+
+pkgname=steam-flatpak-mount
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Read-only bind mount of /usr/share/steam at /opt/steam for Flatpak applications"
+arch=('any')
+license=('MIT')
+depends=('systemd')
+
+source=(
+    "opt-steam.mount"
+)
+
+sha256sums=(
+    '78ee8d8cc95fb3fa894fdbb3e4704f2fd668a13e8d5648672681fb75dddda838' # opt-steam.mount
+)
+
+package() {
+    install -Dm 644 "$srcdir/opt-steam.mount" "$pkgdir/usr/lib/systemd/system/opt-steam.mount"
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=Expose Steam compatibility tools to Flatpak applications
+ConditionPathIsDirectory=/usr/share/steam
+
+[Mount]
+What=/usr/share/steam
+Where=/opt/steam
+Type=none
+Options=bind,ro
+
+[Install]
+WantedBy=local-fs.target
