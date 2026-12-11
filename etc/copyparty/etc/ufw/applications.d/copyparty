@@ -1,4 +1,0 @@
-[copyparty]
-title=copyparty
-description=Portable file server
-ports=3922,3923/tcp
