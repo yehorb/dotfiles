@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Run pending Omarchy migrations.
+# omarchy:summary=Run pending dotfiles migrations.
 # omarchy:args=[--pending]
 
 set -euo pipefail
@@ -8,7 +8,7 @@ set -euo pipefail
 mode="run"
 
 usage() {
-  echo "Usage: omarchy-migrate [--pending]"
+  echo "Usage: dotfiles-migrate [--pending]"
 }
 
 while (($#)); do
@@ -29,8 +29,8 @@ while (($#)); do
 done
 
 OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
-STATE_DIR="${OMARCHY_MIGRATION_STATE:-$HOME/.local/state/omarchy/migrations}"
-MIGRATIONS_DIR="$OMARCHY_PATH/migrations"
+STATE_DIR="${DOTFILES_MIGRATION_STATE:-$HOME/.local/state/dotfiles/migrations}"
+MIGRATIONS_DIR="$HOME/.local/share/dotfiles/migrations"
 
 migration_entries() {
   [[ -d $MIGRATIONS_DIR ]] || return 0
@@ -69,35 +69,27 @@ wait_for_pacman_transaction() {
   local lock_file=/var/lib/pacman/db.lck
 
   [[ -e $lock_file ]] || return 0
-  echo "$(omarchy-i18n update.migrationsWaiting)"
+  echo "Waiting for the pacman transaction to finish..."
 
   for _ in {1..900}; do
     [[ -e $lock_file ]] || return 0
     sleep 1
   done
 
-  echo "$(omarchy-i18n update.migrationsDeferred)"
+  echo "Pacman is still running. Run dotfiles-migrate again later."
   exit 0
 }
 
 wait_for_pacman_transaction
 
-# An older omarchy-update stays in memory across pacman -Syu when a package
-# upgrade revokes a temporary passwordless sudo grant, so re-authenticate once
-# here before running pending migrations.
-if [[ ${OMARCHY_UPDATE_LOGGED:-} == "1" ]] && [[ -n $(pending_migrations) ]] && ! sudo -n true 2>/dev/null; then
-  sudo true || exit 1
-fi
-
 mkdir -p "$STATE_DIR"
 [[ -d $MIGRATIONS_DIR ]] || exit 0
 
-deferred=0
 while IFS=$'\t' read -r name file marker <&3; do
   [[ -n $name ]] || continue
 
   if [[ ! -f $marker ]]; then
-    echo -e "\e[32m\n$(omarchy-i18n update.migration "${name%.sh}")\e[0m"
+    echo -e "\e[32m\nRunning migration (${name%.sh})\e[0m"
     status=0
     OMARCHY_PATH="$OMARCHY_PATH" bash -euo pipefail "$file" 3<&- || status=$?
 
@@ -105,8 +97,7 @@ while IFS=$'\t' read -r name file marker <&3; do
     # landed yet, such as a dev checkout ahead of its settings package. It stays
     # pending and holds back the rest of the queue, but the update goes on.
     if (( status == 75 )); then
-      echo "$(omarchy-i18n update.migrationDeferred "${name%.sh}")"
-      deferred=1
+      echo "Migration ${name%.sh} deferred. Run dotfiles-migrate again later."
       break
     elif (( status != 0 )); then
       exit $status
@@ -116,11 +107,3 @@ while IFS=$'\t' read -r name file marker <&3; do
     touch "$marker"
   fi
 done 3< <(migration_entries)
-
-# Clear a login-time notification the user left sitting there and then resolved
-# by running migrations some other way. The substring matches both the current
-# and legacy notification titles. A deferred migration is still pending, so its
-# reminder stays.
-if (( ! deferred )); then
-  omarchy-notification-dismiss "Omarchy Migrations" >/dev/null 2>&1 || true
-fi
