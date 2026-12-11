@@ -1,0 +1,16 @@
+# Maintainer: Yehor Borkov <yehor.borkov@gmail.com>
+
+pkgname=ufw-applications-cfg
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Custom UFW application profiles"
+arch=('any')
+license=('MIT')
+depends=('ufw')
+
+source=('ufw-local')
+sha256sums=('93506cf91753c67edac59d9c7ce6470b2eecfad5ffff0fd1fb39f057cd4eb0a2')
+
+package() {
+    install -Dm 644 "$srcdir/ufw-local" "$pkgdir/etc/ufw/applications.d/ufw-local"
+}

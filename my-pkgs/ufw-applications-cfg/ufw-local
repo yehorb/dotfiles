@@ -1,0 +1,24 @@
+[copyparty]
+title=copyparty
+description=Portable file server
+ports=3922,3923/tcp
+
+[sunshine]
+title=sunshine
+description=Self-hosted game stream host for Moonlight
+ports=47984,47989,47990,48010/tcp|47998:48000/udp
+
+[Warframe]
+title=Warframe
+description=Peer-to-peer squad connections (in-game Network ports)
+ports=4950,4955/udp
+
+[WiVRn]
+title=WiVRn
+description=The Linux OpenXR streaming application to standalone headsets
+ports=5353/udp|9757
+
+[xrdp]
+title=xrdp
+description=An open source RDP server
+ports=3389/tcp
