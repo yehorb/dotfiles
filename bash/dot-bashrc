@@ -62,4 +62,17 @@ if [ -d ~/.bashrc.d ]; then
 fi
 unset rc
 
+# Load XDG snippets when the Bash package has been stowed.
+# Resolve the XDG data directory while enforcing the XDG Base Directory Specification.
+if [[ ${XDG_DATA_HOME:-} == /* ]]; then
+  __bash_user_data_dir=$XDG_DATA_HOME/bash
+else
+  __bash_user_data_dir=$HOME/.local/share/bash
+fi
+if [[ -f $__bash_user_data_dir/config.bash && -r $__bash_user_data_dir/config.bash ]]; then
+  # shellcheck source=dot-local/share/bash/config.bash
+  source "$__bash_user_data_dir/config.bash"
+fi
+unset __bash_user_data_dir
+
 # vim: filetype=bash
