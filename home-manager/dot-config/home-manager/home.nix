@@ -41,6 +41,7 @@
     # '')
 
     # cli
+    pkgs.bashInteractive
     pkgs.bat
     pkgs.direnv
     pkgs.eza
