@@ -12,6 +12,14 @@ fi
 # If not running interactively, don't do anything else (leave this above the rc source)
 [[ $- != *i* ]] && return
 
+# Prefer Home Manager's Bash before loading Omarchy's prompt hooks.
+# Preserve commands supplied via -c and avoid replacing Bash with itself.
+nix_bash="$HOME/.nix-profile/bin/bash"
+if [[ $- != *c* && -x $nix_bash && ! $BASH -ef $nix_bash ]]; then
+  exec "$nix_bash" -i
+fi
+unset nix_bash
+
 # All the default Omarchy aliases and functions
 # (don't mess with these directly, just overwrite them here!)
 source "$OMARCHY_PATH/default/bash/rc"
