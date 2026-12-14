@@ -28,8 +28,7 @@ source "$OMARCHY_PATH/default/bash/rc"
 #
 # Make an alias for invoking commands you use constantly
 # alias p='python'
-alias lg='lazygit'
-alias ll='ls -lA'
+# Moved to bash/dot-config/bash/conf.d/aliases.bash
 
 # .bashrc
 
@@ -48,10 +47,7 @@ export PATH
 # export SYSTEMD_PAGER=
 
 # User specific aliases and functions
-
-alias rm='rm -i'
-alias cp='cp -i'
-alias mv='mv -i'
+# Moved to bash/dot-config/bash/conf.d/aliases.bash
 
 if [ -d ~/.bashrc.d ]; then
   for rc in ~/.bashrc.d/*; do
