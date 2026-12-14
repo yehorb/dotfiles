@@ -49,15 +49,6 @@ export PATH
 # User specific aliases and functions
 # Moved to bash/dot-config/bash/conf.d/aliases.bash
 
-if [ -d ~/.bashrc.d ]; then
-  for rc in ~/.bashrc.d/*; do
-    if [ -f "$rc" ]; then
-      . "$rc"
-    fi
-  done
-fi
-unset rc
-
 # Load XDG snippets when the Bash package has been stowed.
 # Resolve the XDG data directory while enforcing the XDG Base Directory Specification.
 if [[ ${XDG_DATA_HOME:-} == /* ]]; then
