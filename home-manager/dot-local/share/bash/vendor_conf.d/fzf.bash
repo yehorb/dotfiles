@@ -6,5 +6,3 @@ if command -v fzf &>/dev/null; then
     source "$HOME/.nix-profile/share/fzf/key-bindings.bash"
   fi
 fi
-
-# vim: filetype=bash

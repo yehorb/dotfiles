@@ -10,5 +10,3 @@ if command -v pnpm &>/dev/null; then
   esac
   export PATH
 fi
-
-# vim: filetype=bash
