@@ -92,7 +92,7 @@
 
     # extras
     pkgs.distrobox
-    pkgs.feh
+    pkgs.feh # lightweight image viewer aimed mainly at users of command line interfaces
     pkgs.podman
     pkgs.xclip
 
