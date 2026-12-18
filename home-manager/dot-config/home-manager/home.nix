@@ -76,6 +76,7 @@
     pkgs.tree-sitter
 
     # notes
+    pkgs.markdownlint-cli2
     pkgs.zk
 
     # nix
