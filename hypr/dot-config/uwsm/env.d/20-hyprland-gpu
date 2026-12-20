@@ -1,0 +1,29 @@
+# shellcheck shell=sh
+# Aquamarine chooses once at startup. On cold boot the DRM nodes can appear
+# before NVIDIA detects DisplayPort. Only wait on this laptop's GPU pair.
+if [ -d /sys/bus/pci/devices/0000:01:00.0 ] && [ -d /sys/bus/pci/devices/0000:07:00.0 ]; then
+  drm_retry=0
+  while :; do
+    # Resolve the PCI links: card numbers can change and ':' separates devices.
+    if nvidia_card=$(readlink -e /dev/dri/by-path/pci-0000:01:00.0-card) &&
+      amd_card=$(readlink -e /dev/dri/by-path/pci-0000:07:00.0-card) &&
+      [ -c "$nvidia_card" ] && [ -c "$amd_card" ]; then
+      # sysfs reports cached status. Request a fresh connector probe once
+      # after one second, without setting a display mode.
+      if [ "$drm_retry" -eq 4 ]; then
+        timeout 2s modetest -M nvidia-drm -D "$nvidia_card" -c >/dev/null 2>&1 || :
+      fi
+      if grep -qx connected "/sys/class/drm/${nvidia_card##*/}"-DP-*/status 2>/dev/null; then
+        export AQ_DRM_DEVICES="$nvidia_card:$amd_card"
+        break
+      fi
+    fi
+
+    # After three seconds of retries, let Aquamarine choose when undocked.
+    [ "$drm_retry" -lt 12 ] || break
+    sleep 0.25
+    drm_retry=$((drm_retry + 1))
+  done
+  printf 'Hyprland GPU order: %s (%s retries)\n' "${AQ_DRM_DEVICES:-auto}" "$drm_retry"
+  unset drm_retry nvidia_card amd_card
+fi
