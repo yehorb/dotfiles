@@ -35,3 +35,15 @@
 
 -- Variable refresh rate (0 = off, 1 = always, 2 = fullscreen only, 3 = fullscreen games/video).
 -- hl.config({ misc = { vrr = 2 } })
+
+-- Fullscreen VRR on the Samsung only. The panel still manages mode and scale.
+hl.monitor({ output = "DP-2", vrr = 2 })
+
+hl.config({ render = { direct_scanout = 1 } })
+
+-- Auto uses software cursors on hybrid NVIDIA, blocking scanout with a
+-- visible cursor. Only override it for NVIDIA-first logins (20-hyprland-gpu):
+-- copying a hardware cursor from AMD to NVIDIA fails on this laptop.
+if os.getenv("AQ_DRM_DEVICES") then
+  hl.config({ cursor = { no_hardware_cursors = 0 } })
+end
