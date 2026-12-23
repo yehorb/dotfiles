@@ -56,6 +56,7 @@
     pkgs.shfmt
     pkgs.starship
     pkgs.stow
+    pkgs.tuicr
     pkgs.unzip
     pkgs.zoxide
 
