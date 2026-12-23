@@ -92,6 +92,7 @@
     pkgs.shfmt
 
     # git, code review
+    pkgs.delta
     pkgs.lazygit
     pkgs.tuicr
 
