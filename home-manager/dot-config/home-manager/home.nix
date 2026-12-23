@@ -48,15 +48,11 @@
     pkgs.fd
     pkgs.fzf
     pkgs.jq
-    pkgs.lazygit
     pkgs.mise
     pkgs.pass
     pkgs.ripgrep
-    pkgs.shellcheck
-    pkgs.shfmt
     pkgs.starship
     pkgs.stow
-    pkgs.tuicr
     pkgs.unzip
     pkgs.zoxide
 
@@ -90,6 +86,14 @@
     # lua
     pkgs.lua-language-server
     pkgs.stylua
+
+    # shell
+    pkgs.shellcheck
+    pkgs.shfmt
+
+    # git, code review
+    pkgs.lazygit
+    pkgs.tuicr
 
     # extras
     pkgs.distrobox
